@@ -153,6 +153,12 @@ def frozen(local: dict[str, Pose]) -> dict[str, tuple[tuple[float, ...], tuple[f
     return {p: (tuple(np.round(a, 9)), tuple(np.round(b, 9))) for p, (a, b) in local.items()}
 
 
+def srgb_encode(linear: np.ndarray) -> np.ndarray:
+    """IEC 61966-2-1: linear to sRGB, the inverse of what a glTF base color factor must undo."""
+    linear = np.asarray(linear, float)
+    return np.where(linear <= 0.0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - 0.055)
+
+
 def glb_primitive(glb: bytes) -> dict[str, Any]:
     """The first mesh primitive of a GLB, decoded per the glTF 2.0 spec."""
     jlen = struct.unpack_from("<I", glb, 12)[0]
@@ -271,9 +277,10 @@ def check_against_mujoco_scene(
         # Color and transparency.
         if kind == "GlbHandle":
             glb = glb_primitive(handle.glb_data)
-            ok = np.allclose(glb["factor"], rgba, atol=1e-6) and glb["alpha_mode"] == (
-                "BLEND" if rgba[3] < 1 else "OPAQUE"
-            )
+            # glTF factors are linear; their sRGB encoding is the rgba MuJoCo resolves.
+            factor = glb["factor"]
+            shown = np.array([*srgb_encode(factor[:3]), factor[3]])
+            ok = np.allclose(shown, rgba, atol=1e-6) and glb["alpha_mode"] == ("BLEND" if rgba[3] < 1 else "OPAQUE")
         else:
             opacity = handle.opacity
             ok = tuple(handle.color) == tuple(round(c * 255) for c in rgba[:3]) and (

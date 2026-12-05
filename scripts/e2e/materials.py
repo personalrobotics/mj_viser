@@ -15,6 +15,7 @@ import numpy as np
 import PIL.Image
 
 import mj_viser
+from e2e.oracles import srgb_encode
 
 BOX = 'vertex="-.1 -.1 -.1  .1 -.1 -.1  .1 .1 -.1  -.1 .1 -.1  -.1 -.1 .1  .1 -.1 .1  .1 .1 .1  -.1 .1 .1"'
 # The Isaac Lab table mount's OmniPBR frame color in sRGB: its linear red channel is
@@ -52,11 +53,6 @@ def glb_material(glb: bytes) -> dict[str, Any]:
     assert struct.unpack_from("<I", glb, 8)[0] == len(glb), "GLB header length"
     material: dict[str, Any] = json.loads(glb[20 : 20 + json_len])["materials"][0]
     return material
-
-
-def srgb_encode(linear: np.ndarray) -> np.ndarray:
-    """IEC 61966-2-1: linear to sRGB, the inverse of what a glTF factor must undo."""
-    return np.where(linear <= 0.0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - 0.055)
 
 
 def check_materials() -> dict[str, Any]:
