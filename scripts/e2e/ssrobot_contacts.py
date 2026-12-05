@@ -11,10 +11,10 @@ Usage: python -I scripts/e2e/ssrobot_contacts.py REFERENCES_DIR OUT_DIR
 Each robot runs in its reference scene with privileged contact channels between the
 cylinder and the bodies that touch it:
 
-- Geodude grasps the cylinder: its right hand plans to the side of the cylinder, 6 cm out
-  along its approach, and closes on it. Under MuJoCo 3.14 the close wedged the cylinder
-  off the worktable; under MuJoCo 4 part of its weight stays on the worktable, so both
-  the fingers' contacts and the worktable's may be drawn;
+- Geodude grasps the cylinder: its right hand plans to the side of the cylinder, 7 cm out
+  along its approach, and closes on it, gripping it with both followers. Part of the
+  cylinder's weight may stay on the worktable, so the worktable's contacts may be drawn
+  too;
 - ADA's cylinder stands on its feeding table.
 
 The run happens twice under a JSONL trace, without and with a LiveView carrying a
@@ -76,7 +76,7 @@ TOLERANCE_N = 1e-6
 
 
 def _grasp(ctx: Any, package: Any, scenario: dict[str, Any]) -> None:
-    """Geodude's right hand to the cylinder's side, 6 cm out, then closed on it."""
+    """Geodude's right hand to the cylinder's side, 7 cm out, then closed on it."""
     description = package.description
     arm = ctx.manipulator(scenario["manipulator"])
     planner = CBiRRT(description, kinematics=SsikKinematics.from_package(package, arm.name))
@@ -84,7 +84,9 @@ def _grasp(ctx: Any, package: Any, scenario: dict[str, Any]) -> None:
     pose = next(o.pose for o in snapshot.objects if o.name == scenario["object"])
     region = Tsr(
         origin=pose,
-        offset=Pose(position=(-0.06, 0.0, 0.0), quat_wxyz=tuple(scenario["offset_quat_wxyz"])),
+        # Closer, at 6-6.5 cm, the open hand's follower can end the approach touching the
+        # cylinder (0.00-0.03 mm), and whether ssrobot refuses that motion varies by platform.
+        offset=Pose(position=(-0.07, 0.0, 0.0), quat_wxyz=tuple(scenario["offset_quat_wxyz"])),
         position_bounds=((0.0, 0.0), (0.0, 0.0), (-0.02, 0.02)),
         rotation_bounds=((0.0, 0.0), (0.0, 0.0), (-np.pi, np.pi)),
     )
