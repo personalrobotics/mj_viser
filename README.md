@@ -359,6 +359,7 @@ Each rule follows MuJoCo's own visualizer, and the end-to-end check compares the
 - **Filtering**: a geom or site whose resolved alpha is 0 is not drawn (`filtered` in the report). Groups 0–2 are visible and 3–5 hidden by default, as in MuJoCo; see [Groups](#groups).
 - **Sites**: sphere, capsule, ellipsoid, cylinder, and box sites render with MuJoCo's size, local pose, and color rules (the same material rule as geoms).
 - **Textures**: 2D textures render on meshes with texture coordinates and on planes. Meshes and planes honor the material's `texrepeat`, and planes also `texuniform`, as MuJoCo's renderer does. Textures on other geom types, and cube or skybox textures, are not drawn; the geom keeps its base color and the report lists it. STL meshes render double-sided.
+- **Metallic and roughness**: a mesh or plane whose material sets `metallic` or `roughness` renders as a glTF metallic-roughness material with them (an unset one of the pair takes metallic 0 or roughness 0.8), lit by Viser's environment. Primitive geoms keep a plain color, and the report lists them. glTF base colors are linear, so mj_viser converts MuJoCo's rgba from sRGB, the space Viser's plain colors use, and the two render alike.
 - **Infinite planes** (size 0) render as a square of half-size 50 m, noted in `scene_report()["diagnostics"]`.
 
 ## Compatibility

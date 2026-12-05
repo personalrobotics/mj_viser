@@ -13,6 +13,12 @@ places it at the geom's local pose. The rules follow MuJoCo's own visualizer:
   in MuJoCo and glTF. Like MuJoCo's classic renderer, only 3- and 4-channel
   textures are drawn, a texture's alpha matters only when the geom is transparent,
   and other material roles (``rgba``, ``emissive``, ``normal``, ...) are not drawn.
+- Metallic and roughness: on meshes and planes, a material that sets either (MuJoCo
+  leaves both at -1 when unset) renders as a glTF metallic-roughness material; an unset
+  one of the pair takes metallic 0 or roughness 0.8. Other geoms keep Viser's
+  primitives, which take a color only.
+- Color space: Viser takes plain colors as sRGB, and glTF base color factors are linear,
+  so glTF factors are the resolved rgba converted to linear, at full precision.
   Mesh and plane coordinates are scaled by the material's ``texrepeat`` (on planes,
   also by the half-size when ``texuniform`` is set), and plane tiling starts at a
   corner, as in MuJoCo 3.12 and later.
@@ -22,6 +28,8 @@ places it at the geom's local pose. The rules follow MuJoCo's own visualizer:
 
 from __future__ import annotations
 
+import json
+import struct
 from typing import Any, Callable
 
 import mujoco
@@ -83,6 +91,59 @@ def _renders_texture(model: mujoco.MjModel, geom_id: int) -> bool:
     return _texture_id(model, geom_id) >= 0 and unrendered_texture_reason(model, geom_id) is None
 
 
+DEFAULT_METALLIC, DEFAULT_ROUGHNESS = 0.0, 0.8
+
+
+def material_pbr(model: mujoco.MjModel, geom_id: int) -> tuple[float, float] | None:
+    """``(metallic, roughness)`` when the geom's material sets either, else None."""
+    mat_id = int(model.geom_matid[geom_id])
+    if mat_id < 0:
+        return None
+    metallic, roughness = float(model.mat_metallic[mat_id]), float(model.mat_roughness[mat_id])
+    if metallic < 0 and roughness < 0:
+        return None
+    return (
+        metallic if metallic >= 0 else DEFAULT_METALLIC,
+        roughness if roughness >= 0 else DEFAULT_ROUGHNESS,
+    )
+
+
+def srgb_to_linear(rgba: npt.NDArray[np.float64]) -> list[float]:
+    """An sRGB rgba as a linear glTF factor; alpha is not converted."""
+    rgb = np.asarray(rgba[:3], dtype=np.float64)
+    linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    return [*(float(c) for c in linear), float(rgba[3])]
+
+
+def _gltf_mesh(
+    scene: viser.SceneApi,
+    name: str,
+    mesh: trimesh.Trimesh,
+    rgba: npt.NDArray[np.float64],
+    pbr: tuple[float, float],
+    double_sided: bool,
+) -> viser.GlbHandle:
+    """Export a one-material mesh as GLB, then set its material factors exactly.
+
+    trimesh stores base color factors as 8-bit, which in linear space sends dark
+    channels to 0, so the factors are written into the GLB's JSON chunk directly.
+    """
+    glb = mesh.export(file_type="glb")
+    assert isinstance(glb, bytes)
+    json_len = struct.unpack_from("<I", glb, 12)[0]
+    doc = json.loads(glb[20 : 20 + json_len])
+    (material,) = doc["materials"]
+    factors = material.setdefault("pbrMetallicRoughness", {})
+    factors["baseColorFactor"] = srgb_to_linear(rgba)
+    factors["metallicFactor"], factors["roughnessFactor"] = pbr
+    material["doubleSided"] = double_sided
+    chunk = json.dumps(doc, separators=(",", ":")).encode()
+    chunk += b" " * (-len(chunk) % 4)  # glTF: JSON chunks are space-padded to 4 bytes
+    rest = glb[20 + json_len :]
+    header = struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(chunk) + len(rest))
+    return scene.add_glb(name, header + struct.pack("<I4s", len(chunk), b"JSON") + chunk + rest)
+
+
 def _color(rgba: npt.NDArray[np.float64]) -> tuple[int, int, int]:
     return (round(rgba[0] * 255), round(rgba[1] * 255), round(rgba[2] * 255))
 
@@ -133,16 +194,35 @@ def _textured_mesh(
     pixels = model.tex_data[adr : adr + height * width * channels].reshape(height, width, channels)
     rgba = geom_rgba(model, geom_id)
     material = trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
-        baseColorFactor=[float(c) for c in rgba],
         baseColorTexture=Image.fromarray(np.ascontiguousarray(pixels)),
-        metallicFactor=0.0,
-        roughnessFactor=0.8,
         alphaMode="BLEND" if rgba[3] < 1.0 else "OPAQUE",
     )
     uv = np.column_stack([texcoords[:, 0], 1.0 - texcoords[:, 1]])
     visual = trimesh.visual.TextureVisuals(uv=uv, material=material)  # type: ignore[no-untyped-call]
     mesh = trimesh.Trimesh(vertices=vertices, faces=faces, visual=visual, process=False)
-    return scene.add_mesh_trimesh(name, mesh=mesh)
+    pbr = material_pbr(model, geom_id) or (DEFAULT_METALLIC, DEFAULT_ROUGHNESS)
+    return _gltf_mesh(scene, name, mesh, rgba, pbr, double_sided=False)
+
+
+def _pbr_mesh(
+    scene: viser.SceneApi,
+    name: str,
+    model: mujoco.MjModel,
+    geom_id: int,
+    vertices: npt.NDArray[np.floating],
+    faces: npt.NDArray[np.integer],
+    double_sided: bool,
+) -> viser.GlbHandle:
+    """An untextured mesh with its material's metallic and roughness, as glTF."""
+    rgba = geom_rgba(model, geom_id)
+    pbr = material_pbr(model, geom_id)
+    assert pbr is not None
+    material = trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
+        alphaMode="BLEND" if rgba[3] < 1.0 else "OPAQUE",
+    )
+    visual = trimesh.visual.TextureVisuals(material=material)  # type: ignore[no-untyped-call]
+    mesh = trimesh.Trimesh(vertices=vertices, faces=faces, visual=visual, process=False)
+    return _gltf_mesh(scene, name, mesh, rgba, pbr, double_sided=double_sided)
 
 
 PRIMITIVE_TYPES = {
@@ -188,6 +268,8 @@ def build_plane(
     vertices = np.array([[-half_x, -half_y, 0], [half_x, -half_y, 0], [half_x, half_y, 0], [-half_x, half_y, 0]])
     faces = np.array([[0, 1, 2], [0, 2, 3]])
     if not _renders_texture(model, geom_id):
+        if material_pbr(model, geom_id) is not None:
+            return _pbr_mesh(scene, name, model, geom_id, vertices, faces, double_sided=False)
         return _simple_mesh(scene, name, geom_rgba(model, geom_id), vertices, faces)
     mat_id = model.geom_matid[geom_id]
     repeat = model.mat_texrepeat[mat_id] * (np.array([half_x, half_y]) if model.mat_texuniform[mat_id] else 1.0)
@@ -207,6 +289,8 @@ def build_mesh(
         return _textured_mesh(scene, name, model, geom_id, vertices, faces, texcoords * repeat)
     vertices, faces = extract_mujoco_mesh(model, mesh_id)
     # Both sides: STL meshes may have inverted normals.
+    if material_pbr(model, geom_id) is not None:
+        return _pbr_mesh(scene, name, model, geom_id, vertices, faces, double_sided=True)
     return _simple_mesh(scene, name, geom_rgba(model, geom_id), vertices, faces, side="double")
 
 

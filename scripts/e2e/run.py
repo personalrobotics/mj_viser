@@ -34,6 +34,7 @@ from e2e.fixtures import MJCF, source_states  # noqa: E402
 from e2e.images import check_images  # noqa: E402
 from e2e.lifecycle import check_lifecycle  # noqa: E402
 from e2e.live_view import check_live_view  # noqa: E402
+from e2e.materials import check_materials  # noqa: E402
 from e2e.package_checks import check_boundary, check_package, check_public_api  # noqa: E402
 from e2e.preview import check_preview  # noqa: E402
 from e2e.readme import check_quick_start  # noqa: E402
@@ -57,6 +58,7 @@ def main(out_dir: str, env_label: str) -> None:
     two_states(model, sources, out_dir, report)
     report["two_client_selection"] = two_client_selection(model)
     report["texture_oracle"] = texture_scenario()
+    report["materials"] = check_materials()
     report["panel_free_groups"] = panel_free_groups(model)
     check_lifecycle(model, sources, report)
     report["live_view"] = check_live_view(model)
