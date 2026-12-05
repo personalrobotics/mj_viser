@@ -20,6 +20,7 @@ from mj_viser.geom_builders import (
     PRIMITIVE_TYPES,
     build_primitive,
     geom_rgba,
+    material_pbr,
     site_rgba,
     unrendered_texture_reason,
 )
@@ -105,6 +106,15 @@ def build_scene_report(model: mujoco.MjModel) -> dict[str, Any]:
             entry["status"] = "rendered"
             if texture_reason := unrendered_texture_reason(model, g):
                 unsupported.append({"kind": "texture", "id": g, "name": name, "reason": texture_reason})
+            if gtype in PRIMITIVE_TYPES and material_pbr(model, g) is not None:
+                unsupported.append(
+                    {
+                        "kind": "material-pbr",
+                        "id": g,
+                        "name": name,
+                        "reason": f"metallic and roughness are not rendered on {type_name} geoms; base color used",
+                    }
+                )
             if gtype == mujoco.mjtGeom.mjGEOM_PLANE and 0 in model.geom_size[g][:2]:
                 diagnostics.append(
                     {

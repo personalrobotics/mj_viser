@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Meshes and planes whose MuJoCo material sets `metallic` or `roughness` render as glTF
+  metallic-roughness materials with those values (#70). Primitive geoms with them keep a
+  plain color and are listed in `scene_report()["unsupported"]` with kind `material-pbr`.
+
+### Fixed
+
+- glTF base color factors are MuJoCo's rgba converted from sRGB to linear, at full
+  precision (#70). A textured geom with a non-white rgba used to render lighter than the
+  same color on a plain mesh, and dark factors lost precision to 8-bit storage.
+
 ## 1.0.1 — 2026-10-20
 
 ### Fixed
