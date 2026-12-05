@@ -28,7 +28,7 @@ classifiers = [
 ]
 dynamic = ["readme"]
 dependencies = [
-    "mujoco>=3.12,<4",
+    "mujoco>=3.12,<5",
     "numpy>=1.24",
     "pillow>=9.2",
     "trimesh>=3.21.7",
