@@ -8,6 +8,12 @@
   metallic-roughness materials with those values (#70). Primitive geoms with them keep a
   plain color and are listed in `scene_report()["unsupported"]` with kind `material-pbr`.
 
+### Changed
+
+- ssmjviser requires `mujoco>=3.12,<4` (#71). `pip install ssmjviser` used to resolve
+  MuJoCo 4, which mj_viser has not been tested on; #68 lifts the bound with the move to
+  MuJoCo 4.
+
 ### Fixed
 
 - glTF base color factors are MuJoCo's rgba converted from sRGB to linear, at full

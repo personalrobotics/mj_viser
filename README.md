@@ -369,7 +369,7 @@ Each rule follows MuJoCo's own visualizer, and the end-to-end check compares the
 | | Supported |
 | --- | --- |
 | Python | 3.11–3.14 (3.15 awaits wheels for Viser's `zstandard` dependency) |
-| MuJoCo | `>=3.12` (the texture layout mj_viser reproduces); locked to 3.14.0, the version ssrobot pins |
+| MuJoCo | `>=3.12,<4` (the texture layout mj_viser reproduces; MuJoCo 4 follows in #68); locked to 3.14.0, the version ssrobot pins |
 | Viser | `>=1.1.1,<1.2` |
 | NumPy | `>=1.24` |
 | trimesh | `>=3.21.7` |
