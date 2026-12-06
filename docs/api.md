@@ -44,6 +44,12 @@ And in their modules, for the values those return or take:
 - `mj_viser.recording.IMAGES`
 - `mj_viser.recording.CONTACTS`
 
+Playing a recording:
+
+- `mj_viser.playback.serve_recording`
+- `mj_viser.playback.PlaybackServer`
+- the command `python -m mj_viser.playback RECORDING [--host HOST] [--port PORT]`
+
 ### The ssrobot integration
 
 `mj_viser.integrations.ssrobot` needs ssrobot, installed with its MuJoCo extra; without it,

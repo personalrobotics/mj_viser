@@ -7,7 +7,7 @@ The run's trace is the record; a ``.viser`` file made from it is a derived view.
 come from the trace's ``SceneSnapshot`` records, at whatever cadence the run took them,
 and nothing is interpolated between them. A :class:`TraceChannels` board of the trace
 is shown in the recording's text and images at each record's time. Playback uses
-Viser's own player and timeline.
+Viser's own player and timeline: ``python -m mj_viser.playback OUT_DIR/recording.viser``.
 
 ``python -m mj_viser.integrations.ssrobot.replay BUNDLE OUT_DIR`` converts a run
 bundle: it opens and verifies it with ``ssrobot.open_bundle``, builds its world with
@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import sys
 import tempfile
@@ -252,6 +253,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     frames = report["frames"]["count"]
     print(f"{args.out_dir}: {frames} frames over {report['recording']['duration_s']:.3f} s")
+    recording = shlex.quote(str(Path(args.out_dir) / "recording.viser"))
+    print(f"Play it: {shlex.quote(sys.executable)} -m mj_viser.playback {recording}")
     return 0
 
 
