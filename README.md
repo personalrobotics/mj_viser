@@ -181,9 +181,10 @@ A run saved as an ssrobot run bundle (`ssrobot.write_bundle`) converts into a na
 python -m mj_viser.integrations.ssrobot.replay run-bundle/ replay/
 # replay/recording.viser   the recording
 # replay/conversion.json   what is shown when, what is not, and every interval without a frame
+python -m mj_viser.playback replay/recording.viser
 ```
 
-[Play it](#playing-a-recording) in Viser's player.
+The second command, which the first prints, [plays it](#playing-a-recording) in Viser's player.
 
 - Frames are the run's `SceneSnapshot`s, at the cadence the run took them with `ctx.snapshot()`. Nothing is interpolated.
 - Text in the scene shows the run's `TraceChannels` board at each record's time, with camera images beside it. `conversion.json` lists every channel as displayed, malformed, unavailable, or unsupported, and every image reading as shown or malformed.
@@ -271,13 +272,14 @@ Nothing is interpolated: each state shows from its time until the next.
 
 #### Playing a recording
 
-Build Viser's client, serve it with the recording, and open the player:
+Serve it, then open the URL it prints:
 
 ```bash
-viser-build-client --out-dir client/
-python -m http.server
-# http://localhost:8000/client/?playbackPath=http://localhost:8000/run.viser
+python -m mj_viser.playback run.viser
+# Open http://127.0.0.1:8000/?playbackPath=/recording.viser
 ```
+
+The browser shows Viser's player, with play, pause, and a timeline to scrub. It uses the client Viser's wheel ships, so nothing is built, and the recording is served as it is on disk: nothing is rerun or copied. It serves until Ctrl+C. `--port 0` picks a free port; `--host 0.0.0.0` serves other machines too. From Python, `mj_viser.playback.serve_recording("run.viser")` returns the server, with its `url`, ready to `serve_forever()`.
 
 ### Sensor plots
 

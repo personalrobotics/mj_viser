@@ -21,6 +21,8 @@ moved copy. The checks, on the recording itself:
   live as the run's sink, showed;
 - every declared channel is displayed (with readings), unavailable, or unsupported;
 - both conversions give byte-identical recordings and reports;
+- the playback command the documented command prints, run as printed, serves its
+  recording with Viser's built client;
 - a bundle with a missing or a changed scene file is refused, and nothing is written;
 - an output directory inside the bundle, directly or through a symlink, is refused, and
   the bundle stays byte-identical and verifiable.
@@ -36,6 +38,7 @@ import faulthandler
 import hashlib
 import io
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -62,6 +65,7 @@ from ssrobot.mujoco import MujocoRuntime, render_handle  # noqa: E402
 
 import mj_viser  # noqa: E402
 from e2e.oracles import check_world_poses, recorded_local_poses, replay_recording  # noqa: E402
+from e2e.recording import serve_playback  # noqa: E402
 from mj_viser.integrations.ssrobot import TraceChannels  # noqa: E402
 from mj_viser.integrations.ssrobot.replay import convert_bundle  # noqa: E402
 from mj_viser.recording import IMAGES, TEXT  # noqa: E402
@@ -280,13 +284,21 @@ def check(name: str, bundle: Path, truth: list[tuple[int, Any, Any]], live: Any,
     moved.parent.mkdir()
     shutil.move(str(bundle), moved)
     again = out / "converted-moved"
-    subprocess.run(
-        [sys.executable, "-I", "-m", "mj_viser.integrations.ssrobot.replay", str(moved), str(again)], check=True
-    )
+    printed = subprocess.run(
+        [sys.executable, "-I", "-m", "mj_viser.integrations.ssrobot.replay", str(moved), str(again)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
     shutil.move(str(moved), bundle)
     same = {f: (converted / f).read_bytes() == (again / f).read_bytes() for f in ("recording.viser", "conversion.json")}
     if not all(same.values()):
         raise SystemExit(f"{name}: a moved bundle converted differently: {same}")
+    # The playback command it prints, run as printed, serves that recording.
+    play = [line.removeprefix("Play it: ") for line in printed.splitlines() if line.startswith("Play it: ")]
+    if len(play) != 1:
+        raise SystemExit(f"{name}: the replay command printed no playback command: {printed!r}")
+    playback = serve_playback(shlex.split(play[0]), (again / "recording.viser").read_bytes())
     shutil.rmtree(again)
     shutil.rmtree(moved.parent)
 
@@ -341,6 +353,7 @@ def check(name: str, bundle: Path, truth: list[tuple[int, Any, Any]], live: Any,
         "not_shown": report["not_shown"],
         "intervals_without_frame": len(report["intervals_without_frame"]),
         "moved_bundle_converts_identically": True,
+        "printed_playback_command_serves_it": playback,
         "refused": refusals,
         "channels": coverage,
         "images": images_checked,

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `python -m mj_viser.playback RECORDING` serves a finished `.viser` recording and prints
+  the URL that opens it in Viser's player, with play, pause, and a timeline to scrub
+  (#69). It serves the client that Viser's wheel ships, so it needs no
+  `viser-build-client`, Node, separate static server, or hand-built URL, and it serves
+  the recording in place without rerunning anything. `mj_viser.playback.serve_recording`
+  does the same from Python. The ssrobot replay command now prints this command for its
+  recording.
+
 ## 1.2.0 — 2026-12-05
 
 ### Changed
