@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- ssmjviser supports MuJoCo 4: it requires `mujoco>=3.12,<5` and is locked to 4.0.1,
+  the version ssrobot pins (#68). On the Menagerie robots CI renders, MuJoCo 4.0.1 and
+  4.1.0 give the same scene as 3.14: the same geoms, transforms and materials, and
+  textures that match MuJoCo's renderer. mj_viser draws no MuJoCo lights, so MuJoCo 4's
+  `auto` headlight changes nothing it shows. It still declares `mujoco` rather than
+  `mujoco-core`, which now provides everything it imports, so that an environment that
+  pins MuJoCo 3 cannot also receive MuJoCo 4's core.
+
 ## 1.1.0 — 2026-12-05
 
 ### Added

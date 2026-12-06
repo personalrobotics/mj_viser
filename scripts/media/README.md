@@ -18,7 +18,7 @@ Pinned inputs, all public:
 
 - MuJoCo Menagerie at `feadf76d42f8a2162426f7d226a3b539556b3bf5`, the commit CI renders, with
   `unitree_g1` and `shadow_hand` checked out;
-- ssrobot at `116f3c8214a6b3cc297a640a0ddf622c6fe497db` (the commit CI's integration lane pins),
+- ssrobot at `116f3c8214a6b3cc297a640a0ddf622c6fe497db` (the commit CI's integration lane pinned when the clips were made),
   with its MuJoCo and planning extras, and its `references/` directory;
 - geodude_assets and ada_assets at the commits that ssrobot's `references/robots.toml` pins;
 - mj_viser from this checkout;

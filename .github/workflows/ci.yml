@@ -196,9 +196,9 @@ jobs:
         run: |
           uv venv --quiet .ssrobot
           uv pip install --quiet --python .ssrobot/bin/python "$(ls dist/ssmjviser-*.whl)" \
-            "ssrobot[mujoco] @ git+https://github.com/personalrobotics/ssrobot.git@116f3c8214a6b3cc297a640a0ddf622c6fe497db" \
-            "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets.git@4f57fc45508c5dcad0c2426f48bb046d499340d0" \
-            "ada-assets @ git+https://github.com/personalrobotics/ada_assets.git@b9880d45457dde90ae11f3704b6d8b1b6e99d00d"
+            "ssrobot[mujoco] @ git+https://github.com/personalrobotics/ssrobot.git@c012b5cea765e1f6f8ebce6e9bb5b6920490ad14" \
+            "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets.git@9b53f79af2dd68a6eb14a41afde77c989a99c5dc" \
+            "ada-assets @ git+https://github.com/personalrobotics/ada_assets.git@fe6e46b26d2cac7943b08be549454e598b06f91e"
 
       # Software OpenGL: ADA's wrist camera is observed, and MuJoCo renders it.
       - name: Install OSMesa
@@ -230,7 +230,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: personalrobotics/ssrobot
-          ref: 116f3c8214a6b3cc297a640a0ddf622c6fe497db
+          ref: c012b5cea765e1f6f8ebce6e9bb5b6920490ad14
           path: .ssrobot-src
           sparse-checkout: references
           persist-credentials: false
@@ -253,9 +253,9 @@ jobs:
         run: |
           uv venv --quiet .ssrobot
           uv pip install --quiet --python .ssrobot/bin/python "$(ls dist/ssmjviser-*.whl)" \
-            "ssrobot[mujoco] @ git+https://github.com/personalrobotics/ssrobot.git@116f3c8214a6b3cc297a640a0ddf622c6fe497db" \
-            "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets.git@4f57fc45508c5dcad0c2426f48bb046d499340d0" \
-            "ada-assets @ git+https://github.com/personalrobotics/ada_assets.git@b9880d45457dde90ae11f3704b6d8b1b6e99d00d"
+            "ssrobot[mujoco] @ git+https://github.com/personalrobotics/ssrobot.git@c012b5cea765e1f6f8ebce6e9bb5b6920490ad14" \
+            "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets.git@9b53f79af2dd68a6eb14a41afde77c989a99c5dc" \
+            "ada-assets @ git+https://github.com/personalrobotics/ada_assets.git@fe6e46b26d2cac7943b08be549454e598b06f91e"
 
       # Software OpenGL: ADA's wrist camera is observed, and MuJoCo renders it.
       - name: Install OSMesa
@@ -294,7 +294,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: personalrobotics/ssrobot
-          ref: 116f3c8214a6b3cc297a640a0ddf622c6fe497db
+          ref: c012b5cea765e1f6f8ebce6e9bb5b6920490ad14
           path: .ssrobot-src
           sparse-checkout: references
           persist-credentials: false
@@ -317,9 +317,9 @@ jobs:
         run: |
           uv venv --quiet .ssrobot
           uv pip install --quiet --python .ssrobot/bin/python "$(ls dist/ssmjviser-*.whl)" \
-            "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot.git@116f3c8214a6b3cc297a640a0ddf622c6fe497db" \
-            "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets.git@4f57fc45508c5dcad0c2426f48bb046d499340d0" \
-            "ada-assets @ git+https://github.com/personalrobotics/ada_assets.git@b9880d45457dde90ae11f3704b6d8b1b6e99d00d"
+            "ssrobot[mujoco,planning] @ git+https://github.com/personalrobotics/ssrobot.git@c012b5cea765e1f6f8ebce6e9bb5b6920490ad14" \
+            "geodude-assets @ git+https://github.com/personalrobotics/geodude_assets.git@9b53f79af2dd68a6eb14a41afde77c989a99c5dc" \
+            "ada-assets @ git+https://github.com/personalrobotics/ada_assets.git@fe6e46b26d2cac7943b08be549454e598b06f91e"
 
       # Software OpenGL: ADA's wrist camera is observed, and MuJoCo renders it.
       - name: Install OSMesa
