@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The development lock moves to MuJoCo 4.2.0, so CI's locked environments run on 4.2, the
+  version mj_franka and its consumers move to next (personalrobotics/mj_franka#158). The
+  supported range, `mujoco>=3.12,<5`, is unchanged. The ssrobot checks still install
+  ssrobot's own pin, 4.0.1. On the Menagerie robots CI renders, the end-to-end check passes
+  under 4.2.0 as under 4.0.1, with the same scene report. The recordings carry the same
+  messages, and their values differ only by round-off: poses by at most 3.5e-15.
+
 ## 1.3.0 — 2026-12-06
 
 ### Added
